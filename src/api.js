@@ -2,11 +2,8 @@
 // Shared API Client & Auth Storage Helpers
 // ==========================================
 
-const API_BASE_URL =
-  (typeof import.meta !== "undefined" &&
-    import.meta.env &&
-    import.meta.env.VITE_API_URL) ||
-  "/api";
+const API_BASE_URL = "https://foodiehub-backend-qlg7.onrender.com/api";
+  
 
 const TOKEN_KEY = "foodiehub_token";
 const USER_KEY = "foodiehub_user";
