@@ -1,0 +1,22 @@
+{
+  "name": "foodiehub-backend",
+  "version": "1.0.0",
+  "description": "Backend REST API for FoodieHub DBMS Mini Project",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test-db": "node -e \"const db = require('./db'); db.testConnection().finally(() => db.pool.end())\"",
+    "inspect-schema": "node inspectSchema.js",
+    "init-admin": "node initAdminPassword.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.3"
+  }
+}

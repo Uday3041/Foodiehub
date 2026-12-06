@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FoodieHub Admin Panel</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- Admin Top Navigation -->
+    <header class="navbar">
+      <div class="container navbar-content">
+        <a href="/index.html" class="logo">
+          <span class="logo-badge">F</span>
+          <span class="logo-text">Foodie<span>Hub</span> <small class="admin-tag">Admin</small></span>
+        </a>
+
+        <nav class="nav-actions">
+          <a href="/index.html" class="nav-link nav-link-keep">Customer Site</a>
+          <span class="muted-text hidden" id="admin-user-label"></span>
+          <button type="button" class="btn btn-outline btn-sm hidden" id="admin-logout-btn">
+            Logout
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page-section">
+      <div class="container">
+        <!-- Admin Login View -->
+        <section class="card-box admin-login-box" id="admin-login-view">
+          <h1>Admin Login</h1>
+          <p class="muted-text">Sign in with an administrator account to manage FoodieHub.</p>
+
+          <div class="status-banner error hidden" id="admin-login-error"></div>
+
+          <form id="admin-login-form">
+            <div class="form-group">
+              <label for="admin-email">Admin Email</label>
+              <input type="email" id="admin-email" placeholder="admin@foodiehub.com" required />
+            </div>
+            <div class="form-group">
+              <label for="admin-password">Password</label>
+              <input type="password" id="admin-password" placeholder="Enter password" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Login to Admin Panel</button>
+          </form>
+        </section>
+
+        <!-- Admin Dashboard Workspace -->
+        <section class="hidden" id="admin-workspace">
+          <div class="admin-tabs" role="tablist">
+            <button type="button" class="admin-tab active" data-tab="overview">Overview</button>
+            <button type="button" class="admin-tab" data-tab="food">Food Items</button>
+            <button type="button" class="admin-tab" data-tab="categories">Categories</button>
+            <button type="button" class="admin-tab" data-tab="orders">Orders</button>
+            <button type="button" class="admin-tab" data-tab="customers">Customers</button>
+            <button type="button" class="admin-tab" data-tab="payments">Payments</button>
+          </div>
+
+          <div class="status-banner hidden" id="admin-global-status"></div>
+
+          <!-- 1. Overview & DBMS Analytics Tab -->
+          <div class="tab-panel" id="tab-overview">
+            <div class="stats-grid">
+              <div class="card-box stat-card">
+                <span class="stat-label">Total Customers</span>
+                <strong class="stat-value" id="stat-customers">0</strong>
+              </div>
+              <div class="card-box stat-card">
+                <span class="stat-label">Total Food Items</span>
+                <strong class="stat-value" id="stat-foods">0</strong>
+              </div>
+              <div class="card-box stat-card">
+                <span class="stat-label">Total Orders</span>
+                <strong class="stat-value" id="stat-orders">0</strong>
+              </div>
+              <div class="card-box stat-card">
+                <span class="stat-label">Total Revenue</span>
+                <strong class="stat-value" id="stat-revenue">₹0</strong>
+              </div>
+            </div>
+
+            <div class="admin-analytics-grid">
+              <div class="card-box">
+                <h2>Category Sales (LEFT JOIN + GROUP BY + HAVING)</h2>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Category</th>
+                        <th>Dishes</th>
+                        <th>Items Sold</th>
+                        <th>Revenue</th>
+                      </tr>
+                    </thead>
+                    <tbody id="analytics-categories-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card-box">
+                <h2>Above-Average Priced Dishes (Subquery)</h2>
+                <p class="muted-text" id="analytics-view-note"></p>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Dish</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                      </tr>
+                    </thead>
+                    <tbody id="analytics-subquery-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Food Items Tab -->
+          <div class="tab-panel hidden" id="tab-food">
+            <div class="admin-split">
+              <form class="card-box" id="food-form">
+                <h2 id="food-form-title">Add Food Item</h2>
+                <input type="hidden" id="food-id-input" />
+
+                <div class="form-group">
+                  <label for="food-name-input">Food Name</label>
+                  <input type="text" id="food-name-input" placeholder="e.g. Paneer Tikka Pizza" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="food-category-input">Category</label>
+                  <select id="food-category-input" required></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="food-price-input">Price (₹)</label>
+                  <input type="number" id="food-price-input" step="0.01" min="1" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="food-image-input">Image URL (optional)</label>
+                  <input type="url" id="food-image-input" placeholder="https://..." />
+                </div>
+
+                <div class="form-group">
+                  <label for="food-desc-input">Description</label>
+                  <textarea id="food-desc-input" rows="2" placeholder="Short description"></textarea>
+                </div>
+
+                <label class="checkbox-row">
+                  <input type="checkbox" id="food-available-input" checked />
+                  <span>Available for ordering</span>
+                </label>
+
+                <div class="form-actions-row">
+                  <button type="submit" class="btn btn-primary" id="food-submit-btn">Save Food</button>
+                  <button type="button" class="btn btn-outline hidden" id="food-cancel-btn">Cancel</button>
+                </div>
+              </form>
+
+              <div class="card-box">
+                <h2>All Food Items</h2>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Available</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-food-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Categories Tab -->
+          <div class="tab-panel hidden" id="tab-categories">
+            <div class="admin-split">
+              <form class="card-box" id="category-form">
+                <h2 id="category-form-title">Add Category</h2>
+                <input type="hidden" id="category-id-input" />
+
+                <div class="form-group">
+                  <label for="category-name-input">Category Name</label>
+                  <input type="text" id="category-name-input" placeholder="e.g. Chinese" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="category-desc-input">Description</label>
+                  <textarea id="category-desc-input" rows="2" placeholder="Category description"></textarea>
+                </div>
+
+                <div class="form-actions-row">
+                  <button type="submit" class="btn btn-primary" id="category-submit-btn">Save Category</button>
+                  <button type="button" class="btn btn-outline hidden" id="category-cancel-btn">Cancel</button>
+                </div>
+              </form>
+
+              <div class="card-box">
+                <h2>Categories</h2>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Dishes</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-categories-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Orders Tab -->
+          <div class="tab-panel hidden" id="tab-orders">
+            <div class="card-box">
+              <h2>All Customer Orders</h2>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Order #</th>
+                      <th>Customer</th>
+                      <th>Date</th>
+                      <th>Items</th>
+                      <th>Total</th>
+                      <th>Payment</th>
+                      <th>Status</th>
+                      <th>Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-orders-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Customers Tab -->
+          <div class="tab-panel hidden" id="tab-customers">
+            <div class="card-box">
+              <h2>Registered Users &amp; Customers</h2>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Phone</th>
+                      <th>Role</th>
+                      <th>Orders</th>
+                      <th>Total Spent</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-customers-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Payments Tab -->
+          <div class="tab-panel hidden" id="tab-payments">
+            <div class="card-box">
+              <h2>Payment Records</h2>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Payment #</th>
+                      <th>Order #</th>
+                      <th>Customer</th>
+                      <th>Method</th>
+                      <th>Amount</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-payments-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Admin Order Details Modal -->
+    <div class="modal-backdrop hidden" id="admin-order-modal">
+      <div class="modal-box order-modal" role="dialog" aria-modal="true">
+        <button type="button" class="modal-close" id="close-admin-order-modal">&times;</button>
+        <h2>Order Line Items</h2>
+        <div id="admin-order-modal-body"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/admin.js"></script>
+  </body>
+</html>

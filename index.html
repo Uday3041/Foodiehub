@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FoodieHub — Online Food Ordering</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- Navigation Bar -->
+    <header class="navbar">
+      <div class="container navbar-content">
+        <a href="#" class="logo" id="logo-link">
+          <span class="logo-badge">F</span>
+          <span class="logo-text">Foodie<span>Hub</span></span>
+        </a>
+
+        <!-- Search Bar -->
+        <div class="search-box">
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="Search for pizza, burger, biryani..."
+            aria-label="Search food items"
+          />
+        </div>
+
+        <!-- Navigation Links & Account Controls -->
+        <nav class="nav-actions">
+          <a href="#menu-section" class="nav-link" id="nav-menu">Menu</a>
+          <button type="button" class="nav-btn hidden" id="nav-orders-btn">My Orders</button>
+          <button type="button" class="nav-btn hidden" id="nav-profile-btn">Profile</button>
+          <a href="/admin.html" class="nav-link">Admin</a>
+          <button type="button" class="btn btn-outline btn-sm" id="nav-auth-btn">Login</button>
+          <button type="button" class="nav-btn hidden" id="nav-logout-btn">Logout</button>
+          <button type="button" class="cart-btn" id="open-cart-btn">
+            <span>Cart</span>
+            <span class="cart-count" id="cart-count">0</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+      <!-- 1. Home / Menu View -->
+      <div id="home-view">
+        <!-- Hero Banner -->
+        <section class="hero">
+          <div class="container hero-content">
+            <div class="hero-text">
+              <span class="hero-tag">Fast &amp; Fresh Delivery</span>
+              <h1>Delicious food delivered right to your doorstep</h1>
+              <p>
+                Browse freshly prepared pizzas, juicy burgers, aromatic biryanis,
+                and beverages straight from our kitchen database.
+              </p>
+              <a href="#menu-section" class="btn btn-primary">Explore Menu</a>
+            </div>
+            <div class="hero-image-wrapper">
+              <img
+                src="https://images.unsplash.com/photo-1708388466680-8048bf988f02?auto=format&fit=crop&w=1000&q=80"
+                alt="Assorted dishes spread on a dining table"
+                class="hero-image"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section class="categories-section" id="categories-section">
+          <div class="container">
+            <h2 class="section-title">Explore Categories</h2>
+            <div class="categories-list" id="categories-list">
+              <!-- Rendered dynamically from PostgreSQL -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Food Listing Section -->
+        <section class="menu-section" id="menu-section">
+          <div class="container">
+            <div class="menu-header">
+              <h2 class="section-title" id="menu-heading">Popular Dishes</h2>
+              <p class="menu-count" id="menu-count"></p>
+            </div>
+
+            <div class="status-banner hidden" id="menu-error"></div>
+
+            <div class="food-grid" id="food-grid">
+              <!-- Food cards rendered dynamically from PostgreSQL -->
+            </div>
+
+            <div class="empty-state hidden" id="empty-search-state">
+              <p>No dishes matched your search or selected category.</p>
+              <button type="button" class="btn btn-outline" id="reset-filters-btn">
+                Show All Dishes
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 2. Checkout View -->
+      <section class="page-section hidden" id="checkout-view">
+        <div class="container">
+          <button type="button" class="back-btn" id="back-to-menu-btn">
+            &larr; Back to Menu
+          </button>
+
+          <h1 class="page-title">Checkout</h1>
+
+          <div class="status-banner error hidden" id="checkout-error"></div>
+
+          <div class="checkout-layout" id="checkout-layout">
+            <form class="checkout-form card-box" id="checkout-form">
+              <h2>Delivery Details</h2>
+
+              <div class="form-group">
+                <label for="checkout-address">Delivery Address</label>
+                <textarea
+                  id="checkout-address"
+                  rows="3"
+                  placeholder="House/Flat No., Street, Area, City & Pincode"
+                  required
+                ></textarea>
+              </div>
+
+              <h2 class="payment-heading">Payment Method</h2>
+              <div class="payment-options">
+                <label class="payment-option">
+                  <input type="radio" name="payment_method" value="Cash on Delivery" checked />
+                  <span>Cash on Delivery</span>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="payment_method" value="UPI" />
+                  <span>UPI (GPay / PhonePe)</span>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="payment_method" value="Credit / Debit Card" />
+                  <span>Credit / Debit Card</span>
+                </label>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full" id="place-order-btn">
+                Place Order
+              </button>
+            </form>
+
+            <aside class="order-summary card-box">
+              <h2>Order Summary</h2>
+              <div class="summary-items" id="checkout-items"></div>
+              <div class="summary-totals">
+                <div class="summary-row summary-total">
+                  <span>Total Payable</span>
+                  <span id="checkout-total">₹0</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Order Confirmation -->
+          <div class="order-success card-box hidden" id="order-success">
+            <div class="success-icon">&#10003;</div>
+            <h2>Order Placed Successfully!</h2>
+            <p class="success-subtitle">
+              Thank you, <strong id="confirm-name"></strong>. Your order has been saved in the database.
+            </p>
+            <div class="confirm-details" id="confirm-details"></div>
+            <div class="confirm-actions">
+              <button type="button" class="btn btn-outline" id="view-my-orders-btn">
+                View My Orders
+              </button>
+              <button type="button" class="btn btn-primary" id="continue-shopping-btn">
+                Order More Food
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. My Orders View -->
+      <section class="page-section hidden" id="orders-view">
+        <div class="container">
+          <button type="button" class="back-btn" id="orders-back-btn">
+            &larr; Back to Menu
+          </button>
+          <h1 class="page-title">My Orders</h1>
+          <div class="status-banner error hidden" id="orders-error"></div>
+          <div class="orders-list" id="my-orders-list"></div>
+        </div>
+      </section>
+
+      <!-- 4. My Profile View -->
+      <section class="page-section hidden" id="profile-view">
+        <div class="container">
+          <button type="button" class="back-btn" id="profile-back-btn">
+            &larr; Back to Menu
+          </button>
+          <h1 class="page-title">My Profile</h1>
+          <div class="card-box profile-card">
+            <div class="status-banner hidden" id="profile-status"></div>
+            <form id="profile-form">
+              <div class="form-group">
+                <label for="profile-name">Full Name</label>
+                <input type="text" id="profile-name" required />
+              </div>
+              <div class="form-group">
+                <label for="profile-email">Email Address</label>
+                <input type="email" id="profile-email" disabled />
+              </div>
+              <div class="form-group">
+                <label for="profile-phone">Phone Number</label>
+                <input type="tel" id="profile-phone" placeholder="10-digit mobile number" />
+              </div>
+              <div class="form-group">
+                <label for="profile-role">Account Role</label>
+                <input type="text" id="profile-role" disabled />
+              </div>
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Slide-Over Shopping Cart Drawer -->
+    <div class="cart-overlay hidden" id="cart-overlay"></div>
+    <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping Cart">
+      <div class="cart-header">
+        <h2>Your Cart</h2>
+        <button type="button" class="close-cart-btn" id="close-cart-btn" aria-label="Close cart">
+          &times;
+        </button>
+      </div>
+      <div class="cart-body" id="cart-items"></div>
+      <div class="cart-footer" id="cart-footer">
+        <div class="cart-summary-row cart-total-row">
+          <span>Total</span>
+          <span id="cart-total">₹0</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-full" id="go-to-checkout-btn">
+          Proceed to Checkout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Food Details Modal -->
+    <div class="modal-backdrop hidden" id="food-modal-backdrop">
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="food-modal-title">
+        <button type="button" class="modal-close" id="close-food-modal">&times;</button>
+        <img id="food-modal-img" src="" alt="" class="modal-food-img" />
+        <div class="modal-food-body">
+          <span class="food-category-tag" id="food-modal-category"></span>
+          <h2 id="food-modal-title"></h2>
+          <p class="modal-food-desc" id="food-modal-desc"></p>
+          <div class="modal-food-footer">
+            <div>
+              <span class="food-price" id="food-modal-price"></span>
+              <span class="availability-pill" id="food-modal-status"></span>
+            </div>
+            <button type="button" class="btn btn-primary" id="food-modal-add-btn">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login / Register Modal -->
+    <div class="modal-backdrop hidden" id="auth-modal-backdrop">
+      <div class="modal-box auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+        <button type="button" class="modal-close" id="close-auth-modal">&times;</button>
+        <h2 id="auth-modal-title">Welcome to FoodieHub</h2>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tab-login">Login</button>
+          <button type="button" class="auth-tab" id="tab-register">Register</button>
+        </div>
+
+        <div class="status-banner error hidden" id="auth-error"></div>
+
+        <!-- Login Form -->
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="Enter your password" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Login</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="hidden">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" placeholder="Your full name" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email</label>
+            <input type="email" id="reg-email" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-phone">Phone Number</label>
+            <input type="tel" id="reg-phone" placeholder="10-digit mobile number" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password" placeholder="Minimum 6 characters" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal-backdrop hidden" id="order-modal-backdrop">
+      <div class="modal-box order-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title">
+        <button type="button" class="modal-close" id="close-order-modal">&times;</button>
+        <h2 id="order-modal-title">Order Details</h2>
+        <div id="order-modal-content"></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container footer-content">
+        <p class="footer-brand">FoodieHub</p>
+        <p class="footer-note">Online Food Ordering Management System — College DBMS Mini Project</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
